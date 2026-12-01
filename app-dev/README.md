@@ -1,4 +1,4 @@
-# VharAnime Dev — 1.21-dev
+# VharAnime Dev — 1.23-dev
 
 Aplikasi Android streaming anime all-in-one (Anoboy, Samehadaku, Oploverz,
 NimeGami, AnimeKompi, Donghive) di atas API `https://api.vharasc.dev` layer
@@ -6,9 +6,9 @@ NimeGami, AnimeKompi, Donghive) di atas API `https://api.vharasc.dev` layer
 framework) dibundel sebagai aset lokal, dibungkus WebView Java murni (tanpa
 dependensi eksternal).
 
-- Package: `id.vharasc.anime.dev` — Nama app: VharAnime Dev — versionCode 27, versionName `1.21-dev`
-  (APK: `VharAnime-Dev-1.21-dev-armeabi-v7a.apk`, 1.251.446 byte,
-  SHA256 `c2b461fd…6dfd6`, bisa terinstal berdampingan dengan versi rilis)
+- Package: `id.vharasc.anime.dev` — Nama app: VharAnime Dev — versionCode 30, versionName `1.23-dev`
+  (APK: `VharAnime-Dev-1.23-dev-armeabi-v7a.apk`, 1.251.446 byte,
+  SHA256 `574d428a…5b6a6`, bisa terinstal berdampingan dengan versi rilis)
 
 ## Changelog v1.12 (2026-11-26 — perbaikan bug thumbnail riwayat + tombol prev/next)
 
@@ -594,6 +594,89 @@ Bisa terpasang berdampingan dengan versi rilis (paket berbeda, data terpisah).
   cek Pengaturan → Log Error: entri `api` dengan `HTTP 429`/`HTTP 401`
   di jalur `/detail` membuktikan fetch di dalam app yang gagal (bukan
   cache), dan itu langkah diagnosis berikutnya.
+
+## VharAnime Dev 1.23-dev — Turnstile via iframe hosted (2026-12-01)
+
+- **Kenapa 1.22-dev gagal (temuan di HP Bro 2026-12-01):** widget
+  Turnstile langsung di form Daftar muncul tapi tantangannya selalu
+  "Tidak dapat terhubung ke situs web". Penyebab: Cloudflare hanya
+  melayani widget di halaman `http(s)` yang hostnamenya terdaftar —
+  halaman app dimuat dari file lokal (`file:///android_asset/...`)
+  sehingga tidak punya hostname. Skripnya termuat (kotak muncul), tapi
+  iframe tantangannya ditolak. Bukti: widget yang sama di `/auth/ui`
+  jalan normal di browser HP (domain `api.vharasc.dev` terdaftar).
+- **Solusi — iframe hosted (backend PR #62):** form Daftar kini memuat
+  `<iframe src="https://api.vharasc.dev/auth/turnstile-widget">`
+  (halaman minimal berisi widget saja, tema dark). Halaman widget
+  mengambil site key, merender widget, dan mengirim token sekali pakai
+  balik ke app via `postMessage`. App hanya menerima pesan dari origin
+  `https://api.vharasc.dev` (`onTurnstileMessage`); token disimpan di
+  `state.auth.turnstile.token` dan dikirim sebagai `turnstile_token` di
+  `POST /auth/register`. Status di bawah iframe: "Memverifikasi
+  anti-bot…" → "Verifikasi anti-bot selesai ✓" (atau pesan gagal bila
+  widget error). Kode widget langsung 1.22-dev (`fetchTurnstileSiteKey`,
+  `ensureTurnstileScript`, `maybeRenderTurnstile`, `window.turnstile`)
+  sudah dihapus total.
+- **Lifecycle:** `renderAccount()` menulis ulang `innerHTML` sehingga
+  iframe ikut hancur + dimuat ulang — token lama (sekali pakai) dibuang
+  tiap render ulang form, status kembali menunggu token baru. Tanpa
+  token, register tetap dikirim dengan `null` (server yang menolak bila
+  ENFORCE on — saat ini sudah on sejak 16:55 WIB, jadi daftar tanpa
+  token = 403).
+- **Versi:** 1.23-dev, code 30 (code 29 dipakai 1.22-dev).
+- **Tes:** `tests/test-dev-8.js` ditulis ulang 17/17 (iframe di form,
+  origin asing diabaikan, token tersimpan + status ✓, token terkirim di
+  register, token dibuang saat render ulang, tanpa token tetap dikirim,
+  pesan error, widget langsung 1.22-dev sudah tidak ada, CSS iframe);
+  suite dev total 151/151. Build: `./build.sh` →
+  `VharAnime-Dev-1.23-dev-armeabi-v7a.apk` (1.251.446 B, SHA256
+  `574d428a…a6a6`, code 30); iframe + versi terverifikasi di dalam APK.
+- **Cara tes di HP (PENTING — urutan):** (1) merge dulu PR #62 backend
+  lalu tunggu redeploy, karena iframe menunjuk ke halaman widget
+  produksi; (2) instal 1.23-dev menimpa 1.22-dev; (3) buka Akun →
+  Daftar: iframe widget harus tampil dan status berubah jadi
+  "Verifikasi anti-bot selesai ✓" (tanpa perlu mengetuk apa pun —
+  mode Managed menyelesaikan sendiri); (4) daftar akun baru dengan
+  email asli: OTP harus terkirim dan akun bisa diverifikasi (ini yang
+  gagal 403 di 1.22-dev).
+
+## VharAnime Dev 1.22-dev — widget Turnstile di form register (2026-12-01)
+
+- **Turnstile anti-bot (follow-up PR #60 backend, permintaan Bro
+  2026-12-01):** form Daftar di halaman Akun kini menampilkan widget
+  Cloudflare Turnstile di bawah kolom Password. Site key diambil dari
+  `GET /api/v1/auth/turnstile-site-key` (publik, bukan rahasia) saat form
+  register dibuka; skrip `challenges.cloudflare.com/turnstile/v0/api.js`
+  dimuat malas (lazy) hanya saat dibutuhkan, bukan saat app dibuka.
+  Token sekali pakai dari widget dikirim sebagai `turnstile_token` di
+  `POST /auth/register` — persis pola `/auth/ui`. Tema widget `dark`
+  mengikuti tema app.
+- **Graceful degradation:** bila skrip gagal dimuat (offline) atau site
+  key tidak aktif, widget tidak muncul dan register tetap jalan dengan
+  `turnstile_token: null` — server masih `TURNSTILE_ENFORCE=false`
+  sehingga register lama tetap diterima. Enforcement baru boleh
+  dinyalakan Bro SETELAH versi rilis yang membawa widget ini sudah
+  tersebar ke semua pengguna (semua update bersifat force).
+- **Lifecycle widget:** `renderAccount()` menulis ulang `innerHTML`
+  halaman Akun di setiap perubahan state, sehingga widget lama ikut
+  hancur — `maybeRenderTurnstile()` dipanggil di akhir `renderAccount()`
+  dan merender ulang widget bila wadahnya kosong. Token diambil lewat
+  `getTurnstileToken()` saat tombol Daftar ditekan.
+- **Versi:** 1.22-dev, code 29 (code 28 dipakai rilis 1.17-prototype).
+- **Tes:** `tests/test-dev-8.js` baru 17/17 (wadah widget di form,
+  GET site key, suntik skrip sekali, render sitekey+theme dark, token
+  terkirim di register, render ulang setelah innerHTML ditulis ulang,
+  degradasi site-key nonaktif + skrip gagal, aturan CSS); suite dev
+  total 151/151. Build: `./build.sh` →
+  `VharAnime-Dev-1.22-dev-armeabi-v7a.apk` (1.251.446 B, SHA256
+  `63fffca5…0ff9`, code 29); kode Turnstile + versi terverifikasi di
+  dalam APK.
+- **Cara tes di HP:** instal 1.22-dev menimpa 1.21-dev. (1) Buka Akun →
+  Daftar: widget Turnstile harus muncul di bawah kolom Password (kotak
+  "Saya bukan robot" / centang otomatis). (2) Daftar akun baru dengan
+  email asli: OTP harus tetap terkirim dan akun bisa diverifikasi.
+  (3) Coba daftar dengan akun temp-mail (mis. loui.us.ci): harus
+  ditolak server ("Domain email sekali pakai tidak diterima").
 
 ## VharAnime Dev 1.21-dev — splash full 8 detik + poster popup (2026-12-01)
 

@@ -113,7 +113,7 @@ vm.runInContext(appJs, sandbox);
     list[0].ts && list[0].type === 'api' && list[0].msg === 'HTTP 500' && list[0].extra === 'anoboy /latest');
   let text = sandbox.errorLogText();
   check('errorLogText memuat kedua entri + versi',
-    text.indexOf('HTTP 500') >= 0 && text.indexOf('TypeError') >= 0 && text.indexOf('1.17-prototype') >= 0);
+    text.indexOf('HTTP 500') >= 0 && text.indexOf('TypeError') >= 0 && text.indexOf('1.18-prototype') >= 0);
   check('errorLogText terbaru dulu (js di atas api)',
     text.indexOf('TypeError') < text.indexOf('HTTP 500'));
   for (let i = 0; i < 105; i++) sandbox.logError('api', 'spam ' + i);
@@ -174,10 +174,10 @@ vm.runInContext(appJs, sandbox);
     appCss.indexOf('.log-list') >= 0 && appCss.indexOf('.log-entry') >= 0);
 
   console.log('== Versi ==');
-  check('APP_VERSION = 1.17-prototype', sandbox.APP_VERSION === '1.17-prototype', sandbox.APP_VERSION);
-  check('manifest: versionCode 28 + versionName 1.17-prototype',
-    manifest.indexOf('android:versionCode="28"') >= 0 &&
-    manifest.indexOf('android:versionName="1.17-prototype"') >= 0);
+  check('APP_VERSION = 1.18-prototype', sandbox.APP_VERSION === '1.18-prototype', sandbox.APP_VERSION);
+  check('manifest: versionCode 31 + versionName 1.18-prototype',
+    manifest.indexOf('android:versionCode="31"') >= 0 &&
+    manifest.indexOf('android:versionName="1.18-prototype"') >= 0);
 
   console.log('\n' + passed + ' lolos, ' + failed + ' gagal');
   process.exit(failed ? 1 : 0);

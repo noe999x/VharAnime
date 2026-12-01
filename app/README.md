@@ -1,4 +1,4 @@
-# VharAnime — prototipe v1.17
+# VharAnime — prototipe v1.18
 
 Aplikasi Android streaming anime all-in-one (Anoboy, Samehadaku, Oploverz,
 NimeGami, AnimeKompi, Donghive) di atas API `https://api.vharasc.dev` layer
@@ -6,9 +6,9 @@ NimeGami, AnimeKompi, Donghive) di atas API `https://api.vharasc.dev` layer
 framework) dibundel sebagai aset lokal, dibungkus WebView Java murni (tanpa
 dependensi eksternal).
 
-- Package: `id.vharasc.anime` — Nama app: VharAnime — versionCode 28, versionName `1.17-prototype`
-  (APK: `VharAnime-1.17-prototype-armeabi-v7a.apk`, 1.288.310 byte,
-  SHA256 `0373c774…9110`, sertifikat sama dengan v1.0–v1.16 sehingga install menimpa)
+- Package: `id.vharasc.anime` — Nama app: VharAnime — versionCode 31, versionName `1.18-prototype`
+  (APK: `VharAnime-1.18-prototype-armeabi-v7a.apk`, 1.288.310 byte,
+  SHA256 `7111b229…ee83`, sertifikat sama dengan v1.0–v1.17 sehingga install menimpa)
 
 ## Changelog v1.12 (2026-11-26 — perbaikan bug thumbnail riwayat + tombol prev/next)
 
@@ -493,11 +493,7 @@ sempat dibuka di sesi yang sama, cache hangat dan bug tidak terjadi.
 
 ## VharAnime 1.17-prototype — splash full 8 detik + poster popup (2026-12-01)
 
-- **Status: DIBANGUN 2026-12-01 ~01:13 WIB, MENUNGGU UPLOAD.** Promosi dari
-  Dev 1.21-dev (code 27) yang Bro tes oke 01:10 WIB. Urutan rilis: Bro
-  upload APK ke `frontend/static/releases/` di repo anime.api via web UI
-  dulu, baru PR version.json (code 28). JANGAN merge PR versi sebelum APK
-  ter-upload (cek versi membandingkan SHA + ukuran).
+- **Status: RILIS + LIVE 2026-12-01 ~01:33 WIB** (PR #59 merged, live-verified: /api/v1/app/latest code 28 + SHA/ukuran cocok, /app/download 200, /app 200). Promosi dari Dev 1.21-dev (code 27) yang Bro tes oke 01:10 WIB.
 - **Isi:** (1) splash full 8 detik — video avatar Hero main satu putaran
   penuh (`loop` dihapus); splash hilang hanya bila video `ended` DAN data
   Beranda siap/gagal; minimum 8000ms (1600ms bila video gagal); failsafe
@@ -515,6 +511,41 @@ sempat dibuka di sesi yang sama, cache hangat dan bug tidak terjadi.
   sidecar JSON dari tool generate gambar sempat ikut masuk APK — sudah
   dihapus dari `app/src/main/assets/app/` dan APK di-build ulang bersih
   (0 file `media-generation*` di dalam APK).
+
+## VharAnime 1.18-prototype — Turnstile via iframe hosted (2026-12-01)
+
+- **Status: DIBANGUN 2026-12-01 ~17:46 WIB, MENUNGGU UPLOAD.** Promosi
+  dari Dev 1.23-dev (code 30) yang Bro tes oke 17:44 WIB ("Aman bro, udah
+  di tes dan gak ada masalah") setelah PR #62 di-merge (17:40 WIB) +
+  halaman widget live. Urutan rilis: Bro upload APK ke
+  `frontend/static/releases/` di repo anime.api via web UI dulu, baru PR
+  version.json (code 31). JANGAN merge PR versi sebelum APK ter-upload
+  (cek versi membandingkan SHA + ukuran).
+- **Isi:** form Daftar memuat halaman widget Turnstile di
+  `api.vharasc.dev/auth/turnstile-widget` lewat `<iframe>`; token sekali
+  pakai diterima via postMessage hanya dari origin
+  `https://api.vharasc.dev` (`onTurnstileMessage`) dan dikirim sebagai
+  `turnstile_token` di `POST /auth/register`. Status di bawah iframe:
+  "Memverifikasi anti-bot…" → "Verifikasi anti-bot selesai ✓". Token
+  dibuang tiap render ulang form (iframe dimuat ulang = token baru).
+  Kode widget langsung 1.22-dev sudah dihapus total (tidak bisa jalan di
+  file://). Dengan rilis ini, daftar dari app kembali jalan walau
+  `TURNSTILE_ENFORCE=true` sudah on sejak 16:55 WIB.
+- **Tes:** `tests/test-v1.18.js` baru 26/26 (identitas rilis + iframe +
+  postMessage + token di register + tanpa widget langsung + regresi
+  splash/poster/ensureDetail + renderAccount tahan state.auth tanpa
+  turnstile); suite rilis 545/545, suite dev 153/153. Asersi identitas
+  di test-v1.3–v1.17 + stub test-v1.11.js di-bump (same 31 / newer 32
+  '1.19-prototype', 'Kode versi: 31'). Build: `./build.sh` →
+  `VharAnime-1.18-prototype-armeabi-v7a.apk` (1.288.310 B, SHA256
+  `7111b229…ee83`, code 31, paket id.vharasc.anime); iframe + versi
+  terverifikasi di dalam APK, 0 file `media-generation*`.
+- **Perbaikan sampingan (ditemukan saat bump tes):** `renderAccount`,
+  `onTurnstileMessage`, `syncTurnstileStatus`, `getTurnstileToken`
+  sekarang tahan bila `state.auth.turnstile` tidak ada (tes lama v1.2 /
+  v1.10 mengganti `state.auth` dengan literal tanpa field itu — crash
+  sebelum perbaikan). Perbaikan yang sama diterapkan ke Dev 1.23-dev
+  agar dev/rilis tetap sejalan.
 
 ## Rilis berikutnya — TERTUNDA (isi: perbaikan 1.16 + splash full 8 detik + poster popup)
 

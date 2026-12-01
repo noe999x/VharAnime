@@ -217,10 +217,10 @@ function viewHtml() { return elements.view ? elements.view.innerHTML : ''; }
 
   console.log('== Versi ==');
   // v1.4: nomor versi naik — asersi diperbarui (perilaku lama digantikan).
-  check('APP_VERSION = 1.17-prototype', sandbox.APP_VERSION === '1.17-prototype', sandbox.APP_VERSION);
-  check('manifest: versionCode 28 + versionName 1.17-prototype',
-    manifest.indexOf('android:versionCode="28"') >= 0 &&
-    manifest.indexOf('android:versionName="1.17-prototype"') >= 0);
+  check('APP_VERSION = 1.18-prototype', sandbox.APP_VERSION === '1.18-prototype', sandbox.APP_VERSION);
+  check('manifest: versionCode 31 + versionName 1.18-prototype',
+    manifest.indexOf('android:versionCode="31"') >= 0 &&
+    manifest.indexOf('android:versionName="1.18-prototype"') >= 0);
 
   console.log('\n' + passed + ' lolos, ' + failed + ' gagal');
   process.exit(failed ? 1 : 0);

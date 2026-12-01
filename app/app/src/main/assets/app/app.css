@@ -453,7 +453,7 @@ p.muted, .muted { color: var(--muted); }
   border: 2px solid var(--border-strong);
   box-shadow: 0 6px 18px rgba(0, 0, 0, .5);
 }
-/* Poster popup (v1.17, gaya Sakunime): satu gambar di tengah kartu,
+/* Poster popup (v1.21-dev, gaya Sakunime): satu gambar di tengah kartu,
    teks pengumuman/pembaruan di bawahnya. Kartu dibatasi tingginya supaya
    poster potret muat di layar pendek (bisa scroll bila perlu). */
 .popup-poster {
@@ -666,3 +666,7 @@ body { padding-bottom: 104px; }
   font-size: 15px; font-weight: 700; line-height: 1.35; margin-top: 8px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+
+/* v1.23-dev: iframe widget Turnstile (hosted di api.vharasc.dev) —
+   ganti widget langsung 1.22-dev yang tidak bisa jalan di file://. */
+#turnstile-frame { display: block; width: 100%; max-width: 320px; height: 84px; margin: 14px auto 4px; border: 0; background: transparent; }

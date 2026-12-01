@@ -88,7 +88,7 @@ function fetchStub(url, opts) {
         data: { version_code: 12, version_name: '1.10-prototype', changelog: 'Lama.' } });
     }
     return jsonRes(200, { status: 200, success: true, author: 'noe999x',
-      data: { version_code: 29, version_name: '1.18-prototype',
+      data: { version_code: 32, version_name: '1.19-prototype',
         changelog: 'Perbaikan bug dan peningkatan performa.' } });
   }
   return jsonRes(200, { success: true, data: { items: [], pagination: { has_next: false } } });
@@ -124,26 +124,26 @@ function resetPopups() {
 
 (async function () {
   console.log('== Versi ==');
-  check('APP_VERSION = 1.17-prototype', sandbox.APP_VERSION === '1.17-prototype', sandbox.APP_VERSION);
-  check('APP_VERSION_CODE = 28', sandbox.APP_VERSION_CODE === 28, String(sandbox.APP_VERSION_CODE));
+  check('APP_VERSION = 1.18-prototype', sandbox.APP_VERSION === '1.18-prototype', sandbox.APP_VERSION);
+  check('APP_VERSION_CODE = 31', sandbox.APP_VERSION_CODE === 31, String(sandbox.APP_VERSION_CODE));
   check('APP_LATEST_URL = /api/v1/app/latest',
     sandbox.APP_LATEST_URL === 'https://api.vharasc.dev/api/v1/app/latest', sandbox.APP_LATEST_URL);
-  check('manifest: versionCode 28 + versionName 1.17-prototype',
-    manifest.indexOf('android:versionCode="28"') >= 0 &&
-    manifest.indexOf('android:versionName="1.17-prototype"') >= 0);
+  check('manifest: versionCode 31 + versionName 1.18-prototype',
+    manifest.indexOf('android:versionCode="31"') >= 0 &&
+    manifest.indexOf('android:versionName="1.18-prototype"') >= 0);
 
   console.log('== checkForUpdate: server lebih baru -> popup force ==');
   latestMode = 'newer';
   resetPopups();
   const r1 = await sandbox.checkForUpdate(false);
   await flush(40);
-  check('versi 29 > 28: checkForUpdate true + popup force tampil',
+  check('versi 32 > 31: checkForUpdate true + popup force tampil',
     r1 === true && !isHidden('update-popup'));
   check('popup force: versi + changelog terisi dari server',
-    elements['update-ver'].textContent === 'v1.18-prototype' &&
+    elements['update-ver'].textContent === 'v1.19-prototype' &&
     elements['update-changelog'].textContent === 'Perbaikan bug dan peningkatan performa.');
   check('popup force: tombol unduh menyebut versi baru',
-    elements['update-btn'].textContent === 'Unduh v1.18-prototype');
+    elements['update-btn'].textContent === 'Unduh v1.19-prototype');
   check('popup force tampil: popup info disembunyikan',
     isHidden('info-popup'));
 
@@ -195,7 +195,7 @@ function resetPopups() {
   delete lsData.va_info_popup_until;
   sandbox.maybeShowInfoPopup();
   check('install/pertama kali (lastSeen kosong): popup tampil + lastSeen disimpan 19',
-    !isHidden('info-popup') && lsData.va_last_seen_version_code === '28');
+    !isHidden('info-popup') && lsData.va_last_seen_version_code === '31');
   resetPopups();
   lsData.va_last_seen_version_code = '12';
   lsData.va_info_popup_until = String(Date.now() + 3600000); // snooze masih aktif
@@ -203,17 +203,17 @@ function resetPopups() {
   check('setelah update 12 -> 19: popup tampil walau snooze aktif',
     !isHidden('info-popup'));
   resetPopups();
-  lsData.va_last_seen_version_code = '28';
+  lsData.va_last_seen_version_code = '31';
   lsData.va_info_popup_until = String(Date.now() + 3600000);
   sandbox.maybeShowInfoPopup();
   check('versi sama + snooze aktif: popup tetap hidden', isHidden('info-popup'));
   resetPopups();
-  lsData.va_last_seen_version_code = '28';
+  lsData.va_last_seen_version_code = '31';
   delete lsData.va_info_popup_until;
   sandbox.maybeShowInfoPopup();
   check('versi sama + tanpa snooze: popup tampil', !isHidden('info-popup'));
   resetPopups();
-  lsData.va_last_seen_version_code = '28';
+  lsData.va_last_seen_version_code = '31';
   sandbox.forceUpdateShown = true;
   sandbox.maybeShowInfoPopup();
   check('popup force sedang tampil: popup info tidak ikut tampil', isHidden('info-popup'));
@@ -232,7 +232,7 @@ function resetPopups() {
   check('launch + versi baru: popup force tampil, info disembunyikan',
     !isHidden('update-popup') && isHidden('info-popup'));
   resetPopups();
-  lsData.va_last_seen_version_code = '28';
+  lsData.va_last_seen_version_code = '31';
   latestMode = 'same';
   sandbox.splashState.hidden = false;
   sandbox.splashState.shownAt = Date.now() - 9000;
@@ -267,8 +267,8 @@ function resetPopups() {
   console.log('== Pengaturan > Tentang ==');
   sandbox.renderSettings(0);
   check('Tentang: versi + kode versi tampil',
-    viewHtml().indexOf('1.17-prototype') >= 0 &&
-    viewHtml().indexOf('Kode versi: 28') >= 0);
+    viewHtml().indexOf('1.18-prototype') >= 0 &&
+    viewHtml().indexOf('Kode versi: 31') >= 0);
   check('Tentang: tombol Cek Pembaruan (manual)',
     viewHtml().indexOf('Cek Pembaruan') >= 0 &&
     viewHtml().indexOf('checkForUpdate(true)') >= 0);
