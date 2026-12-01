@@ -7,7 +7,7 @@
 //      thumbnail yang sudah tersimpan untuk episode yang sama.
 //  (3) Favorit NimeGami: thumbnail diambil dari watchCache (bukan
 //      detailCache yang tidak pernah diisi untuk NimeGami).
-//  (4) Versi 1.17-prototype / versionCode 28.
+//  (4) Versi 1.18-prototype / versionCode 31.
 // Jalankan: node tests/test-v1.12.js
 'use strict';
 const fs = require('fs');
@@ -174,17 +174,17 @@ function viewHtml() { return elements.view ? elements.view.innerHTML : ''; }
   await flush(60);
 
   console.log('== Versi v1.12 ==');
-  check('APP_VERSION = 1.17-prototype',
-    appJs.indexOf("APP_VERSION = '1.17-prototype'") >= 0);
-  check('APP_VERSION_CODE = 28',
-    appJs.indexOf('APP_VERSION_CODE = 28') >= 0);
+  check('APP_VERSION = 1.18-prototype',
+    appJs.indexOf("APP_VERSION = '1.18-prototype'") >= 0);
+  check('APP_VERSION_CODE = 31',
+    appJs.indexOf('APP_VERSION_CODE = 31') >= 0);
   check('index.html memuat app.js',
     indexHtml.indexOf('<script src="app.js"></script>') >= 0);
-  check('AndroidManifest versionName 1.17-prototype + versionCode 28',
-    manifest.indexOf('android:versionName="1.17-prototype"') >= 0 &&
-    manifest.indexOf('android:versionCode="28"') >= 0);
-  check('build.sh OUT = VharAnime-1.17-prototype-armeabi-v7a.apk',
-    buildSh.indexOf('OUT="VharAnime-1.17-prototype-armeabi-v7a.apk"') >= 0);
+  check('AndroidManifest versionName 1.18-prototype + versionCode 31',
+    manifest.indexOf('android:versionName="1.18-prototype"') >= 0 &&
+    manifest.indexOf('android:versionCode="31"') >= 0);
+  check('build.sh OUT = VharAnime-1.18-prototype-armeabi-v7a.apk',
+    buildSh.indexOf('OUT="VharAnime-1.18-prototype-armeabi-v7a.apk"') >= 0);
   check('sandbox pemutar tetap 2',
     (appJs.match(/sandbox="/g) || []).length === 2);
 

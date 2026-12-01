@@ -18,8 +18,8 @@ var API_BASE = 'https://api.vharasc.dev/api/apps_v1';
 var API_V1_BASE = 'https://api.vharasc.dev/api/v1';
 var SITE_URL = 'https://api.vharasc.dev';
 var TELEGRAM_URL = 'https://t.me/vharasc';
-var APP_VERSION = '1.21-dev';
-var APP_VERSION_CODE = 27; // DEV 1.13: dibandingkan (int) dengan version_code dari /api/v1/app/latest — cek dimatikan (IS_DEV)
+var APP_VERSION = '1.23-dev';
+var APP_VERSION_CODE = 30; // DEV 1.23: dibandingkan (int) dengan version_code dari /api/v1/app/latest — cek dimatikan (IS_DEV)
 var IS_DEV = true; // DEV: build eksperimen — tidak memakai kanal rilis (cek force-update dimatikan).
 var APP_LATEST_URL = API_V1_BASE + '/app/latest';
 var FETCH_TIMEOUT_MS = 30000;
@@ -577,7 +577,11 @@ var state = {
   favSelect: { active: false, selected: {} }, // v1.8 — mode pilih hapus favorit
   watchCache: {},        // platform|seriesSlug -> watch data (NimeGami)
   // v1.2 — auth: mode 'login'|'register'|'otp'|'manual'; email dipakai alur OTP.
-  auth: { mode: 'login', email: '', username: '', notice: '', otpCooldownUntil: 0, otpTimer: null, forgotStep: 1, forgotIdentifier: '' },
+  auth: { mode: 'login', email: '', username: '', notice: '', otpCooldownUntil: 0, otpTimer: null, forgotStep: 1, forgotIdentifier: '',
+    // v1.23-dev — Turnstile anti-bot via iframe hosted (backend PR #62).
+    // Token disimpan saat halaman widget (api.vharasc.dev) mengirimnya
+    // lewat postMessage; origin lain diabaikan (onTurnstileMessage).
+    turnstile: { token: null, ready: false, error: false } },
   account: { profile: null, keyInfo: null, loaded: false, sessionExpired: false }
 };
 
@@ -1820,6 +1824,14 @@ function authFormsHtml() {
       '<input type="text" id="auth-username" placeholder="3–32 karakter, huruf/angka/underscore" value="' + esc(a.username) + '" autocomplete="username"></div>' +
       '<div class="field"><label>Password</label>' +
       '<input type="password" id="auth-password" placeholder="Minimal 8 karakter" autocomplete="new-password"></div>' +
+      // v1.23-dev: Turnstile via iframe hosted (backend PR #62) — widget
+      // TIDAK BISA jalan langsung di halaman file:// app (Cloudflare
+      // hanya melayani hostname https yang terdaftar). Halaman widget di
+      // api.vharasc.dev dimuat di iframe ini dan mengirim token balik
+      // lewat postMessage (onTurnstileMessage). Tanpa token, register
+      // tetap dikirim (server yang menolak bila ENFORCE on).
+      '<iframe id="turnstile-frame" src="https://api.vharasc.dev/auth/turnstile-widget" title="Verifikasi anti-bot" scrolling="no" frameborder="0"></iframe>' +
+      '<p class="small muted center" id="turnstile-status" style="margin:6px 0 0">Memverifikasi anti-bot…</p>' +
       '<button class="btn block" id="register-btn" onclick="doRegister()">Daftar &amp; kirim OTP</button></div>';
   } else {
     html += '<div class="setting-card"><h2>Login</h2>' +
@@ -1905,6 +1917,15 @@ function renderAccount(tok) {
   html += authFormsHtml();
   view.innerHTML = html;
   if (state.auth.mode === 'otp') startOtpCooldown();
+  // v1.23-dev: renderAccount menulis ulang innerHTML — iframe widget
+  // ikut hancur dan dimuat ulang, jadi token lama (sekali pakai) dibuang
+  // dan status kembali menunggu token baru dari iframe.
+  if (state.auth.mode === 'register' && state.auth.turnstile) {
+    state.auth.turnstile.token = null;
+    state.auth.turnstile.ready = false;
+    state.auth.turnstile.error = false;
+  }
+  syncTurnstileStatus();
   if (getApiKey()) {
     fetchKeyInfo().then(function (r) {
       if (tok !== state.token) return;
@@ -2041,6 +2062,41 @@ function startOtpCooldown() {
   tick();
   state.auth.otpTimer = setInterval(tick, 1000);
 }
+/* ------------------------------------------------------------------ */
+/* Turnstile anti-bot via iframe hosted (v1.23-dev, backend PR #62):   */
+/* widget Cloudflare TIDAK BISA jalan di halaman file:// app — hanya   */
+/* di halaman http(s) yang hostnamenya terdaftar. Halaman widget di    */
+/* api.vharasc.dev dimuat lewat <iframe> di form register dan mengirim */
+/* token sekali pakai balik ke app via postMessage.                    */
+/* ------------------------------------------------------------------ */
+function onTurnstileMessage(e) {
+  // Terima token HANYA dari halaman widget kita sendiri.
+  if (!e || e.origin !== 'https://api.vharasc.dev') return;
+  if (!state.auth.turnstile) return;
+  var d = e.data || {};
+  if (d.type === 'turnstile-token') {
+    state.auth.turnstile.token = d.token || null;
+    state.auth.turnstile.ready = !!d.token;
+    state.auth.turnstile.error = false;
+    syncTurnstileStatus();
+  } else if (d.type === 'turnstile-error') {
+    state.auth.turnstile.error = true;
+    state.auth.turnstile.ready = false;
+    syncTurnstileStatus();
+  }
+}
+function syncTurnstileStatus() {
+  if (state.auth.mode !== 'register') return;
+  var el = document.getElementById('turnstile-status');
+  if (!el) return;
+  var t = state.auth.turnstile || { ready: false, error: false };
+  el.textContent = t.error
+    ? 'Verifikasi anti-bot gagal dimuat — periksa koneksi lalu daftar ulang.'
+    : (t.ready ? 'Verifikasi anti-bot selesai ✓' : 'Memverifikasi anti-bot…');
+}
+function getTurnstileToken() {
+  return (state.auth.turnstile && state.auth.turnstile.token) || null;
+}
 function doRegister() {
   var email = (document.getElementById('auth-email').value || '').trim();
   var username = (document.getElementById('auth-username').value || '').trim();
@@ -2052,7 +2108,7 @@ function doRegister() {
   if (btn) { btn.disabled = true; btn.textContent = 'Mendaftar…'; }
   state.auth.email = email;
   state.auth.username = username;
-  apiAuth('POST', '/auth/register', { email: email, username: username, password: password }, false).then(function (r) {
+  apiAuth('POST', '/auth/register', { email: email, username: username, password: password, turnstile_token: getTurnstileToken() }, false).then(function (r) {
     if (!r.ok) {
       state.auth.notice = r.error;
       state.token++; renderAccount(state.token);
@@ -2486,6 +2542,8 @@ function checkForUpdate(manual) {
 /* Init                                                                */
 /* ------------------------------------------------------------------ */
 window.addEventListener('hashchange', route);
+// v1.23-dev: terima token Turnstile dari iframe halaman widget hosted.
+window.addEventListener('message', onTurnstileMessage);
 // v1.6: matikan klik kanan / menu konteks (long-press) di dalam app —
 // teks tidak bisa diseleksi/disalin. Kolom input tetap bisa diseleksi
 // (lihat CSS: input/textarea dikecualikan dari user-select: none).

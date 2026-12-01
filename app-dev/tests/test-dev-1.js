@@ -1,6 +1,6 @@
 // Tes headless DEV 1.14 — VharAnime Dev (build eksperimen, blueprint wireframe):
 //  (1) Identitas dev: paket id.vharasc.anime.dev, nama "VharAnime Dev",
-//      versi 1.21-dev / versionCode 27, ikon DEV, IS_DEV true.
+//      versi 1.23-dev / versionCode 30, ikon DEV, IS_DEV true.
 //  (2) Cek force-update dimatikan: checkForUpdate (otomatis/manual) tidak
 //      pernah menampilkan popup, walau server mengembalikan versi lebih baru.
 //  (3) Beranda baru: header DEV + footer Liquid Glass; hero Terakhir
@@ -118,19 +118,19 @@ function count(str, sub) { return (str.match(new RegExp(sub, 'g')) || []).length
 
 (async function () {
   console.log('== Identitas DEV ==');
-  check('APP_VERSION = 1.21-dev', sandbox.APP_VERSION === '1.21-dev', sandbox.APP_VERSION);
-  check('APP_VERSION_CODE = 27', sandbox.APP_VERSION_CODE === 27, String(sandbox.APP_VERSION_CODE));
+  check('APP_VERSION = 1.23-dev', sandbox.APP_VERSION === '1.23-dev', sandbox.APP_VERSION);
+  check('APP_VERSION_CODE = 30', sandbox.APP_VERSION_CODE === 30, String(sandbox.APP_VERSION_CODE));
   check('IS_DEV = true', sandbox.IS_DEV === true);
-  check('manifest: package id.vharasc.anime.dev + versionCode 27 + 1.21-dev',
+  check('manifest: package id.vharasc.anime.dev + versionCode 30 + 1.23-dev',
     manifest.indexOf('package="id.vharasc.anime.dev"') >= 0 &&
-    manifest.indexOf('android:versionCode="27"') >= 0 &&
-    manifest.indexOf('android:versionName="1.21-dev"') >= 0);
+    manifest.indexOf('android:versionCode="30"') >= 0 &&
+    manifest.indexOf('android:versionName="1.23-dev"') >= 0);
   check('strings.xml: app_name VharAnime Dev',
     stringsXml.indexOf('<string name="app_name">VharAnime Dev</string>') >= 0);
   check('MainActivity di paket id.vharasc.anime.dev',
     mainJava.indexOf('package id.vharasc.anime.dev;') >= 0);
-  check('build.sh OUT = VharAnime-Dev-1.21-dev-armeabi-v7a.apk',
-    buildSh.indexOf('OUT="VharAnime-Dev-1.21-dev-armeabi-v7a.apk"') >= 0 &&
+  check('build.sh OUT = VharAnime-Dev-1.23-dev-armeabi-v7a.apk',
+    buildSh.indexOf('OUT="VharAnime-Dev-1.23-dev-armeabi-v7a.apk"') >= 0 &&
     buildSh.indexOf('id/vharasc/anime/dev/MainActivity.java') >= 0 &&
     buildSh.indexOf('gen/id/vharasc/anime/dev/R.java') >= 0);
   check('splash + header bertanda DEV',
