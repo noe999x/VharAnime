@@ -12,7 +12,7 @@
 //  (4) Tanpa entri cache -> jalur dingin tetap fetch + simpan (regresi).
 //  (5) Integrasi renderWatch: riwayat Anoboy dengan thumbnail '' yang
 //      ditonton ulang tersimpan lagi dengan thumbnail dari /detail yang baru.
-//  (6) Identitas rilis: 1.18-prototype / versionCode 31, IS_DEV false,
+//  (6) Identitas rilis: 1.19-prototype / versionCode 33, IS_DEV false,
 //      tanpa badge DEV.
 // Jalankan: node tests/test-v1.16.js
 'use strict';
@@ -110,15 +110,15 @@ function viewHtml() { return elements.view ? elements.view.innerHTML : ''; }
 
 (async function () {
   console.log('== Identitas rilis ==');
-  check('APP_VERSION = 1.18-prototype', sandbox.APP_VERSION === '1.18-prototype', sandbox.APP_VERSION);
-  check('APP_VERSION_CODE = 31', sandbox.APP_VERSION_CODE === 31, String(sandbox.APP_VERSION_CODE));
+  check('APP_VERSION = 1.19-prototype', sandbox.APP_VERSION === '1.19-prototype', sandbox.APP_VERSION);
+  check('APP_VERSION_CODE = 33', sandbox.APP_VERSION_CODE === 33, String(sandbox.APP_VERSION_CODE));
   check('IS_DEV = false', sandbox.IS_DEV === false);
-  check('manifest: package id.vharasc.anime + versionCode 31 + 1.18-prototype',
+  check('manifest: package id.vharasc.anime + versionCode 33 + 1.19-prototype',
     manifest.indexOf('package="id.vharasc.anime"') >= 0 &&
-    manifest.indexOf('android:versionCode="31"') >= 0 &&
-    manifest.indexOf('android:versionName="1.18-prototype"') >= 0);
-  check('build.sh OUT = VharAnime-1.18-prototype-armeabi-v7a.apk',
-    buildSh.indexOf('OUT="VharAnime-1.18-prototype-armeabi-v7a.apk"') >= 0);
+    manifest.indexOf('android:versionCode="33"') >= 0 &&
+    manifest.indexOf('android:versionName="1.19-prototype"') >= 0);
+  check('build.sh OUT = VharAnime-1.19-prototype-armeabi-v7a.apk',
+    buildSh.indexOf('OUT="VharAnime-1.19-prototype-armeabi-v7a.apk"') >= 0);
   check('index.html rilis: tanpa badge DEV',
     indexHtml.indexOf('dev-badge') < 0 && indexHtml.indexOf('VharAnime Dev') < 0);
 

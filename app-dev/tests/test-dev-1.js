@@ -1,12 +1,12 @@
 // Tes headless DEV 1.14 — VharAnime Dev (build eksperimen, blueprint wireframe):
 //  (1) Identitas dev: paket id.vharasc.anime.dev, nama "VharAnime Dev",
-//      versi 1.23-dev / versionCode 30, ikon DEV, IS_DEV true.
+//      versi 1.24-dev / versionCode 32, ikon DEV, IS_DEV true.
 //  (2) Cek force-update dimatikan: checkForUpdate (otomatis/manual) tidak
 //      pernah menampilkan popup, walau server mengembalikan versi lebih baru.
 //  (3) Beranda baru: header DEV + footer Liquid Glass; hero Terakhir
 //      Ditonton (badge Platform, tombol Lanjut, label Episode); carousel
 //      Riwayat (Prev/Next, kartu banner + judul 3 baris); Latest dengan
-//      dropdown platform + chip metadata mengikuti JSON (hanya field yang
+//      accordion platform + chip metadata mengikuti JSON (hanya field yang
 //      ada) + chip platform per sumber; Movie banner vignette tanpa metadata.
 // Jalankan: node tests/test-dev-1.js
 'use strict';
@@ -118,19 +118,19 @@ function count(str, sub) { return (str.match(new RegExp(sub, 'g')) || []).length
 
 (async function () {
   console.log('== Identitas DEV ==');
-  check('APP_VERSION = 1.23-dev', sandbox.APP_VERSION === '1.23-dev', sandbox.APP_VERSION);
-  check('APP_VERSION_CODE = 30', sandbox.APP_VERSION_CODE === 30, String(sandbox.APP_VERSION_CODE));
+  check('APP_VERSION = 1.24-dev', sandbox.APP_VERSION === '1.24-dev', sandbox.APP_VERSION);
+  check('APP_VERSION_CODE = 32', sandbox.APP_VERSION_CODE === 32, String(sandbox.APP_VERSION_CODE));
   check('IS_DEV = true', sandbox.IS_DEV === true);
-  check('manifest: package id.vharasc.anime.dev + versionCode 30 + 1.23-dev',
+  check('manifest: package id.vharasc.anime.dev + versionCode 32 + 1.24-dev',
     manifest.indexOf('package="id.vharasc.anime.dev"') >= 0 &&
-    manifest.indexOf('android:versionCode="30"') >= 0 &&
-    manifest.indexOf('android:versionName="1.23-dev"') >= 0);
+    manifest.indexOf('android:versionCode="32"') >= 0 &&
+    manifest.indexOf('android:versionName="1.24-dev"') >= 0);
   check('strings.xml: app_name VharAnime Dev',
     stringsXml.indexOf('<string name="app_name">VharAnime Dev</string>') >= 0);
   check('MainActivity di paket id.vharasc.anime.dev',
     mainJava.indexOf('package id.vharasc.anime.dev;') >= 0);
-  check('build.sh OUT = VharAnime-Dev-1.23-dev-armeabi-v7a.apk',
-    buildSh.indexOf('OUT="VharAnime-Dev-1.23-dev-armeabi-v7a.apk"') >= 0 &&
+  check('build.sh OUT = VharAnime-Dev-1.24-dev-armeabi-v7a.apk',
+    buildSh.indexOf('OUT="VharAnime-Dev-1.24-dev-armeabi-v7a.apk"') >= 0 &&
     buildSh.indexOf('id/vharasc/anime/dev/MainActivity.java') >= 0 &&
     buildSh.indexOf('gen/id/vharasc/anime/dev/R.java') >= 0);
   check('splash + header bertanda DEV',
@@ -175,10 +175,10 @@ function count(str, sub) { return (str.match(new RegExp(sub, 'g')) || []).length
   check('judul kartu carousel 3 baris (class dev-hist-title)',
     html.indexOf('dev-hist-title') >= 0);
 
-  console.log('== Beranda DEV: Latest (dropdown + chip mengikuti JSON) ==');
-  check('dropdown pemilih platform Latest ada (Semua + platform)',
-    html.indexOf('dev-plat-select') >= 0 && html.indexOf('Semua Platform') >= 0 &&
-    html.indexOf("setHomeFilter(this.value)") >= 0);
+  console.log('== Beranda DEV: Latest (accordion + chip mengikuti JSON) ==');
+  check('accordion pemilih platform Latest ada (Semua + platform)',
+    html.indexOf('id="dev-acc-plat"') >= 0 && html.indexOf('Semua Platform') >= 0 &&
+    html.indexOf("setHomeFilter('anoboy')") >= 0 && html.indexOf('<select') < 0);
   let rows = html.split('dev-latest-row').slice(1);
   check('baris Latest: 2 judul (Anime A tergabung + Anime B)',
     rows.length === 2 && html.indexOf('Anime A') >= 0 && html.indexOf('Anime B') >= 0);
@@ -199,8 +199,8 @@ function count(str, sub) { return (str.match(new RegExp(sub, 'g')) || []).length
   let movieSeg = html.slice(html.indexOf('dev-movie-card'));
   check('kartu Movie tanpa chip metadata',
     movieSeg.indexOf('dev-chip') < 0);
-  check('dropdown pemilih platform Movie ada',
-    html.indexOf("setHomeMovieFilter(this.value)") >= 0);
+  check('accordion pemilih platform Movie ada',
+    html.indexOf('id="dev-acc-movie"') >= 0 && html.indexOf("setHomeMovieFilter('anoboy')") >= 0);
 
   console.log('== Beranda DEV: filter + hero kosong ==');
   sandbox.setHomeFilter('samehadaku');

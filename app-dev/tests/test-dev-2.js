@@ -171,8 +171,8 @@ function count(str, sub) { return (str.match(new RegExp(sub, 'g')) || []).length
   check('dropdown Movie berisi Donghive',
     movieSeg.indexOf('>Donghive<') >= 0 || movieSeg.indexOf('value="donghive"') >= 0);
   const latestSeg = html.slice(html.indexOf('<h2>Latest</h2>'), html.indexOf('<h2>Movie</h2>'));
-  check('dropdown Latest berisi Donghive',
-    latestSeg.indexOf('value="donghive"') >= 0);
+  check('accordion Latest berisi Donghive',
+    latestSeg.indexOf("setHomeFilter('donghive')") >= 0);
 
   console.log('== Jelajah Donghive: semua tab tampil ==');
   sandbox.state.browse.platform = 'donghive';

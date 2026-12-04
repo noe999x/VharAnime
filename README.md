@@ -57,7 +57,7 @@ Jaga kerahasiaan API key kamu dan jangan dibagikan ke publik.
 
 ```
 VharAnime/
-├── app/                  # Versi rilis — 1.18-prototype (id.vharasc.anime)
+├── app/                  # Versi rilis — 1.19-prototype (id.vharasc.anime)
 │   ├── app/
 │   │   └── src/main/
 │   │       ├── AndroidManifest.xml
@@ -67,7 +67,7 @@ VharAnime/
 │   ├── build.sh          # Build manual (tanpa Gradle)
 │   ├── tests/            # Tes headless Node
 │   └── README.md         # Riwayat versi rilis
-├── app-dev/              # Versi dev — 1.23-dev (id.vharasc.anime.dev)
+├── app-dev/              # Versi dev — 1.24-dev (id.vharasc.anime.dev)
 │   └── ...               # Struktur sama seperti app/
 ├── LICENSE
 └── README.md

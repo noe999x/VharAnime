@@ -1,4 +1,4 @@
-# VharAnime Dev — 1.23-dev
+# VharAnime Dev — 1.24-dev
 
 Aplikasi Android streaming anime all-in-one (Anoboy, Samehadaku, Oploverz,
 NimeGami, AnimeKompi, Donghive) di atas API `https://api.vharasc.dev` layer
@@ -6,9 +6,9 @@ NimeGami, AnimeKompi, Donghive) di atas API `https://api.vharasc.dev` layer
 framework) dibundel sebagai aset lokal, dibungkus WebView Java murni (tanpa
 dependensi eksternal).
 
-- Package: `id.vharasc.anime.dev` — Nama app: VharAnime Dev — versionCode 30, versionName `1.23-dev`
-  (APK: `VharAnime-Dev-1.23-dev-armeabi-v7a.apk`, 1.251.446 byte,
-  SHA256 `574d428a…5b6a6`, bisa terinstal berdampingan dengan versi rilis)
+- Package: `id.vharasc.anime.dev` — Nama app: VharAnime Dev — versionCode 32, versionName `1.24-dev`
+  (APK: `VharAnime-Dev-1.24-dev-armeabi-v7a.apk`, 1.251.446 byte,
+  SHA256 `53eee6ac…4978a`, bisa terinstal berdampingan dengan versi rilis)
 
 ## Changelog v1.12 (2026-11-26 — perbaikan bug thumbnail riwayat + tombol prev/next)
 

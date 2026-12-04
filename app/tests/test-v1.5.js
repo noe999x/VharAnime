@@ -258,10 +258,10 @@ function mergedTitles() { return sandbox.state.search.merged.map(function (m) { 
     !/apikey\s*=\s*['"][A-Za-z0-9]{8,}['"]/.test(appJs));
 
   console.log('== Versi ==');
-  check('APP_VERSION = 1.18-prototype', sandbox.APP_VERSION === '1.18-prototype', sandbox.APP_VERSION);
-  check('manifest: versionCode 31 + versionName 1.18-prototype',
-    manifest.indexOf('android:versionCode="31"') >= 0 &&
-    manifest.indexOf('android:versionName="1.18-prototype"') >= 0);
+  check('APP_VERSION = 1.19-prototype', sandbox.APP_VERSION === '1.19-prototype', sandbox.APP_VERSION);
+  check('manifest: versionCode 33 + versionName 1.19-prototype',
+    manifest.indexOf('android:versionCode="33"') >= 0 &&
+    manifest.indexOf('android:versionName="1.19-prototype"') >= 0);
 
   console.log('\n' + passed + ' lolos, ' + failed + ' gagal');
   process.exit(failed ? 1 : 0);

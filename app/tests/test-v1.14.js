@@ -7,7 +7,7 @@
 //  (3) failedSourcesHtml(): alasan error tampil ("Penyebab: ..."), nama
 //      platform di-dedup (Donghive gagal 2x tampil sekali) — Beranda +
 //      Cari, seperti Jelajah yang menampilkan error mentah.
-//  (4) Identitas rilis: 1.18-prototype / versionCode 31, IS_DEV false,
+//  (4) Identitas rilis: 1.19-prototype / versionCode 33, IS_DEV false,
 //      tanpa badge DEV.
 // Jalankan: node tests/test-v1.14.js
 'use strict';
@@ -66,7 +66,7 @@ let kcScenario = 'limit';
 function meKey() {
   const base = {
     api_key: 'ak_test_dummy', tier: 'free',
-    created_at: '2026-11-25T00:00:00', expires_at: '2026-12-02T00:00:00',
+    created_at: '2026-11-25T00:00:00', expires_at: '2027-12-02T00:00:00',
     limits: { requests_per_month: 1000, requests_per_minute: 50 }
   };
   if (meScenario === 'limit') return Object.assign({}, base, { is_active: true, status: 'limit_exceeded', usage: { requests_this_month: 1008 } });
@@ -79,13 +79,13 @@ function kcData() {
   if (kcScenario === 'limit') return {
     valid: true, tier: 'free', user: 'dummy', monthly_requests: 1008,
     total_requests: 1008, monthly_limit: 1000, requests_per_minute: 50,
-    expires_at: '2026-12-02T00:00:00', created_at: '2026-11-25T00:00:00',
+    expires_at: '2027-12-02T00:00:00', created_at: '2026-11-25T00:00:00',
     last_used: '2026-11-28T15:00:00', is_active: true
   };
   return {
     valid: true, tier: 'free', user: 'dummy', monthly_requests: 500,
     total_requests: 500, monthly_limit: 1000, requests_per_minute: 50,
-    expires_at: '2026-12-02T00:00:00', created_at: '2026-11-25T00:00:00',
+    expires_at: '2027-12-02T00:00:00', created_at: '2026-11-25T00:00:00',
     last_used: '2026-11-28T15:00:00', is_active: true
   };
 }
@@ -142,21 +142,21 @@ function count(str, sub) { return (str.split(sub).length - 1); }
   console.log('== keyStatus(): unit ==');
   const ks = sandbox.keyStatus;
   check("status 'limit_exceeded' + is_active true -> limit_exceeded",
-    ks('limit_exceeded', true, 1008, 1000, '2026-12-02T00:00:00') === 'limit_exceeded');
+    ks('limit_exceeded', true, 1008, 1000, '2027-12-02T00:00:00') === 'limit_exceeded');
   check("status 'expired' -> expired",
     ks('expired', true, 10, 1000, '2026-11-26T00:00:00') === 'expired');
   check("status 'inactive' -> inactive",
-    ks('inactive', false, 0, 1000, '2026-12-02T00:00:00') === 'inactive');
+    ks('inactive', false, 0, 1000, '2027-12-02T00:00:00') === 'inactive');
   check("status 'active' -> active",
-    ks('active', true, 500, 1000, '2026-12-02T00:00:00') === 'active');
+    ks('active', true, 500, 1000, '2027-12-02T00:00:00') === 'active');
   check('tanpa status: 1008/1000 -> limit_exceeded (fallback lokal)',
-    ks(null, true, 1008, 1000, '2026-12-02T00:00:00') === 'limit_exceeded');
+    ks(null, true, 1008, 1000, '2027-12-02T00:00:00') === 'limit_exceeded');
   check('tanpa status: 500/1000 -> active',
-    ks(null, true, 500, 1000, '2026-12-02T00:00:00') === 'active');
+    ks(null, true, 500, 1000, '2027-12-02T00:00:00') === 'active');
   check('tanpa status: expires_at lewat -> expired',
     ks(null, true, 10, 1000, '2020-01-01T00:00:00') === 'expired');
   check('tanpa status: is_active false -> inactive',
-    ks(null, false, 0, 1000, '2026-12-02T00:00:00') === 'inactive');
+    ks(null, false, 0, 1000, '2027-12-02T00:00:00') === 'inactive');
 
   console.log('== Halaman Akun (login): badge dari /me ==');
   meScenario = 'limit'; kcScenario = 'limit';
@@ -189,13 +189,13 @@ function count(str, sub) { return (str.split(sub).length - 1); }
   console.log('== Kartu info key (belum login): badge dari /keycheck ==');
   const cardLimit = sandbox.keyInfoCardHtml({
     tier: 'free', monthly_requests: 1008, monthly_limit: 1000,
-    is_active: true, expires_at: '2026-12-02T00:00:00'
+    is_active: true, expires_at: '2027-12-02T00:00:00'
   });
   check('keycheck 1008/1000 (tanpa status): kartu "Limit habis"',
     cardLimit.indexOf('Limit habis') >= 0 && cardLimit.indexOf('status-badge on') < 0);
   const cardOk = sandbox.keyInfoCardHtml({
     tier: 'free', monthly_requests: 500, monthly_limit: 1000,
-    is_active: true, expires_at: '2026-12-02T00:00:00'
+    is_active: true, expires_at: '2027-12-02T00:00:00'
   });
   check('keycheck 500/1000: kartu "Aktif" hijau',
     cardOk.indexOf('>Aktif<') >= 0 && cardOk.indexOf('status-badge on') >= 0);
@@ -231,16 +231,16 @@ function count(str, sub) { return (str.split(sub).length - 1); }
     count(html, 'Donghive') === 1, html.slice(0, 300));
 
   console.log('== Versi + identitas rilis ==');
-  check('APP_VERSION = 1.18-prototype', sandbox.APP_VERSION === '1.18-prototype', sandbox.APP_VERSION);
-  check('APP_VERSION_CODE = 31', sandbox.APP_VERSION_CODE === 31, String(sandbox.APP_VERSION_CODE));
+  check('APP_VERSION = 1.19-prototype', sandbox.APP_VERSION === '1.19-prototype', sandbox.APP_VERSION);
+  check('APP_VERSION_CODE = 33', sandbox.APP_VERSION_CODE === 33, String(sandbox.APP_VERSION_CODE));
   check('IS_DEV = false (cek force-update aktif)',
     sandbox.IS_DEV === false);
-  check('manifest: package id.vharasc.anime + versionCode 31 + 1.18-prototype',
+  check('manifest: package id.vharasc.anime + versionCode 33 + 1.19-prototype',
     manifest.indexOf('package="id.vharasc.anime"') >= 0 &&
-    manifest.indexOf('android:versionCode="31"') >= 0 &&
-    manifest.indexOf('android:versionName="1.18-prototype"') >= 0);
-  check('build.sh OUT = VharAnime-1.18-prototype-armeabi-v7a.apk',
-    buildSh.indexOf('OUT="VharAnime-1.18-prototype-armeabi-v7a.apk"') >= 0);
+    manifest.indexOf('android:versionCode="33"') >= 0 &&
+    manifest.indexOf('android:versionName="1.19-prototype"') >= 0);
+  check('build.sh OUT = VharAnime-1.19-prototype-armeabi-v7a.apk',
+    buildSh.indexOf('OUT="VharAnime-1.19-prototype-armeabi-v7a.apk"') >= 0);
   check('index.html: tanpa badge DEV + judul VharAnime',
     indexHtml.indexOf('dev-badge') < 0 && indexHtml.indexOf('VharAnime Dev') < 0);
 

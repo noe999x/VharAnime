@@ -15,7 +15,7 @@ export PATH="$JAVA_HOME/bin:$PATH"
 
 APP="app/src/main"
 BUILD="build"
-OUT="VharAnime-1.18-prototype-armeabi-v7a.apk"
+OUT="VharAnime-1.19-prototype-armeabi-v7a.apk"
 
 rm -rf "$BUILD"
 mkdir -p "$BUILD/gen" "$BUILD/classes" "$BUILD/dex"

@@ -4,7 +4,7 @@
 //      ketiadaan endpoint (apps_v1 Donghive 9 endpoint lengkap, PR #48).
 //  (2) Beranda: Latest Donghive diambil dari /ongoing (judul seri, slug
 //      seri) — /latest Donghive berisi episode sehingga detail gagal.
-//      /movie Donghive tetap di-fetch; dropdown Movie berisi Donghive.
+//      /movie Donghive tetap di-fetch; accordion Movie berisi Donghive.
 //  (3) Jelajah Donghive: semua tab tampil (Genre/Ongoing/Completed/Movie);
 //      catatan genre "belum tersedia" hilang untuk Donghive, tetap ada
 //      untuk NimeGami.
@@ -142,16 +142,16 @@ function count(str, sub) { return (str.match(new RegExp(sub, 'g')) || []).length
 
 (async function () {
   console.log('== Versi + identitas rilis ==');
-  check('APP_VERSION = 1.18-prototype', sandbox.APP_VERSION === '1.18-prototype', sandbox.APP_VERSION);
-  check('APP_VERSION_CODE = 31', sandbox.APP_VERSION_CODE === 31, String(sandbox.APP_VERSION_CODE));
+  check('APP_VERSION = 1.19-prototype', sandbox.APP_VERSION === '1.19-prototype', sandbox.APP_VERSION);
+  check('APP_VERSION_CODE = 33', sandbox.APP_VERSION_CODE === 33, String(sandbox.APP_VERSION_CODE));
   check('IS_DEV = false (cek force-update aktif)',
     sandbox.IS_DEV === false);
-  check('manifest: package id.vharasc.anime + versionCode 31 + 1.18-prototype',
+  check('manifest: package id.vharasc.anime + versionCode 33 + 1.19-prototype',
     manifest.indexOf('package="id.vharasc.anime"') >= 0 &&
-    manifest.indexOf('android:versionCode="31"') >= 0 &&
-    manifest.indexOf('android:versionName="1.18-prototype"') >= 0);
-  check('build.sh OUT = VharAnime-1.18-prototype-armeabi-v7a.apk',
-    buildSh.indexOf('OUT="VharAnime-1.18-prototype-armeabi-v7a.apk"') >= 0);
+    manifest.indexOf('android:versionCode="33"') >= 0 &&
+    manifest.indexOf('android:versionName="1.19-prototype"') >= 0);
+  check('build.sh OUT = VharAnime-1.19-prototype-armeabi-v7a.apk',
+    buildSh.indexOf('OUT="VharAnime-1.19-prototype-armeabi-v7a.apk"') >= 0);
   check('index.html: tanpa badge DEV, splash "VharAnime"',
     indexHtml.indexOf('dev-badge') < 0 &&
     indexHtml.indexOf('<div class="splash-title">VharAnime</div>') >= 0);
@@ -190,11 +190,11 @@ function count(str, sub) { return (str.match(new RegExp(sub, 'g')) || []).length
   check('fetch /movie Anoboy tetap dilakukan',
     fetchedUrls.some(function (u) { return u.indexOf('/apps_v1/anoboy/movie') >= 0; }));
   const movieSeg = html.slice(html.indexOf('<h2>Movie</h2>'));
-  check('dropdown Movie berisi Donghive',
-    movieSeg.indexOf('>Donghive<') >= 0 || movieSeg.indexOf('value="donghive"') >= 0);
+  check('accordion Movie berisi Donghive',
+    movieSeg.indexOf('setHomeMovieFilter(\'donghive\')') >= 0 || movieSeg.indexOf('>Donghive<') >= 0);
   const latestSeg = html.slice(html.indexOf('<h2>Latest</h2>'), html.indexOf('<h2>Movie</h2>'));
-  check('dropdown Latest berisi Donghive',
-    latestSeg.indexOf('value="donghive"') >= 0);
+  check('accordion Latest berisi Donghive',
+    latestSeg.indexOf('setHomeFilter(\'donghive\')') >= 0);
 
   console.log('== Jelajah Donghive: semua tab tampil ==');
   sandbox.state.browse.platform = 'donghive';
