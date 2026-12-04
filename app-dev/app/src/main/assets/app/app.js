@@ -18,8 +18,8 @@ var API_BASE = 'https://api.vharasc.dev/api/apps_v1';
 var API_V1_BASE = 'https://api.vharasc.dev/api/v1';
 var SITE_URL = 'https://api.vharasc.dev';
 var TELEGRAM_URL = 'https://t.me/vharasc';
-var APP_VERSION = '1.23-dev';
-var APP_VERSION_CODE = 30; // DEV 1.23: dibandingkan (int) dengan version_code dari /api/v1/app/latest — cek dimatikan (IS_DEV)
+var APP_VERSION = '1.24-dev';
+var APP_VERSION_CODE = 32; // DEV 1.24: dibandingkan (int) dengan version_code dari /api/v1/app/latest — cek dimatikan (IS_DEV)
 var IS_DEV = true; // DEV: build eksperimen — tidak memakai kanal rilis (cek force-update dimatikan).
 var APP_LATEST_URL = API_V1_BASE + '/app/latest';
 var FETCH_TIMEOUT_MS = 30000;
@@ -811,14 +811,39 @@ function devScrollHist(dir) {
   if (el.scrollBy) el.scrollBy({ left: dir * 170, behavior: 'smooth' });
   else el.scrollLeft += dir * 170;
 }
-/** Dropdown pemilih platform untuk seksi Beranda: <select> native dengan
- *  ikon hamburger — ganti state.homeFilter / homeMovieFilter. */
-function devPlatSelectHtml(options, activeValue, onPick) {
-  var opts = options.map(function (o) {
-    return '<option value="' + esc(o.value) + '"' + (o.value === activeValue ? ' selected' : '') + '>' + esc(o.label) + '</option>';
+/** Accordion pemilih (1.24-dev, port dari VharComic 0.5-dev) menggantikan
+ *  <select> native di Beranda: tertutup menampilkan pilihan aktif (dot
+ *  warna + label + chevron); dibuka menampilkan daftar pilihan; tap satu
+ *  pilihan memanggil onPick seperti sebelumnya, lalu Beranda di-render
+ *  ulang (accordion menutup). toggleDevAcc menutup accordion lain —
+ *  hanya satu yang terbuka. DEV_ACC_IDS = dua accordion yang ada di
+ *  Beranda (platform Latest + platform Movie). */
+var DEV_ACC_IDS = ['dev-acc-plat', 'dev-acc-movie'];
+function toggleDevAcc(id) {
+  DEV_ACC_IDS.forEach(function (other) {
+    if (other !== id) { var o = document.getElementById(other); if (o) o.classList.remove('open'); }
+  });
+  var el = document.getElementById(id);
+  if (!el) return;
+  if (el.classList.contains('open')) el.classList.remove('open');
+  else el.classList.add('open');
+}
+function devAccSelectHtml(id, options, activeValue, onPick) {
+  var active = null;
+  options.forEach(function (o) { if (o.value === activeValue) active = o; });
+  if (!active) active = options[0];
+  var items = options.map(function (o) {
+    var dot = o.color ? '<span class="plat-dot" style="background:' + o.color + '"></span>' : '';
+    return '<button type="button" class="dev-acc-item' + (o.value === activeValue ? ' active' : '') + '"' +
+      ' onclick="' + onPick + '(\'' + esc(o.value) + '\')">' + dot + '<span class="dev-acc-item-label">' + esc(o.label) + '</span>' +
+      (o.value === activeValue ? '<span class="dev-acc-check">✓</span>' : '') + '</button>';
   }).join('');
-  return '<label class="dev-plat-select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>' +
-    '<select onchange="' + onPick + '(this.value)" aria-label="Pilih platform">' + opts + '</select></label>';
+  var activeDot = active.color ? '<span class="plat-dot" style="background:' + active.color + '"></span>' : '';
+  return '<div class="dev-acc" id="' + id + '">' +
+    '<button type="button" class="dev-acc-head" onclick="toggleDevAcc(\'' + id + '\')" aria-expanded="false">' +
+    activeDot + '<span class="dev-acc-label">' + esc(active.label) + '</span>' +
+    '<span class="dev-acc-chev">▾</span></button>' +
+    '<div class="dev-acc-list">' + items + '</div></div>';
 }
 /** Chip metadata: dari field yang dimiliki sumber JSON — episode, type,
  *  status, date — hanya yang tidak kosong yang tampil. */
@@ -887,8 +912,8 @@ function renderHomeBody(tok) {
   (home.movieByPlatform || []).forEach(function (m) { if (m.platform === moviePlatform) movieEntry = m; });
   var movieItems = movieEntry ? (movieEntry.items || []) : [];
   var anyMovie = (home.movieByPlatform || []).some(function (m) { return (m.items || []).length; });
-  var latestOpts = [{ value: 'all', label: 'Semua Platform' }].concat(enabled.map(function (p) { return { value: p, label: platformName(p) }; }));
-  var movieOpts = moviePlatforms.map(function (p) { return { value: p, label: platformName(p) }; });
+  var latestOpts = [{ value: 'all', label: 'Semua Platform' }].concat(enabled.map(function (p) { return { value: p, label: platformName(p), color: platformColor(p) }; }));
+  var movieOpts = moviePlatforms.map(function (p) { return { value: p, label: platformName(p), color: platformColor(p) }; });
   var resume = resumeList();
   var html = failedSourcesHtml(home.failed);
   // Hero Terakhir Ditonton (entri riwayat terbaru).
@@ -903,7 +928,7 @@ function renderHomeBody(tok) {
       '<button class="dev-car-btn next" onclick="devScrollHist(1)" aria-label="Berikutnya">›</button></div>';
   }
   // Section Latest — dropdown platform + baris thumbnail/judul/chip.
-  html += '<div class="dev-sec-head"><h2>Latest</h2>' + devPlatSelectHtml(latestOpts, filter, 'setHomeFilter') + '</div>';
+  html += '<div class="dev-sec-head"><h2>Latest</h2>' + devAccSelectHtml('dev-acc-plat', latestOpts, filter, 'setHomeFilter') + '</div>';
   if (!latest.length && !anyMovie) {
     html += '<div class="empty">' + svgIcon('inbox') + 'Belum ada rilisan dari sumber yang aktif.<br>' +
       '<button class="btn ghost small" style="margin-top:10px" onclick="refreshHome()">Muat ulang</button></div>';
@@ -911,7 +936,7 @@ function renderHomeBody(tok) {
     if (latest.length) html += '<div class="dev-latest-list">' + latest.map(devLatestRowHtml).join('') + '</div>';
     // Section Movie — dropdown platform + kartu banner vignette.
     if (anyMovie) {
-      html += '<div class="dev-sec-head"><h2>Movie</h2>' + devPlatSelectHtml(movieOpts, moviePlatform, 'setHomeMovieFilter') + '</div>';
+      html += '<div class="dev-sec-head"><h2>Movie</h2>' + devAccSelectHtml('dev-acc-movie', movieOpts, moviePlatform, 'setHomeMovieFilter') + '</div>';
       if (movieItems.length) {
         html += '<div class="dev-movie-list">' + movieItems.map(function (it) { return devMovieCardHtml(moviePlatform, it); }).join('') + '</div>' +
           '<p class="center" style="margin-top:8px"><a class="btn ghost small" href="#/list/' + esc(moviePlatform) + '/movie">Lihat semua Movie ' + esc(platformName(moviePlatform)) + '</a></p>';
@@ -1778,24 +1803,23 @@ function authFormsHtml() {
   var a = state.auth;
   var html = authNoticeHtml();
   if (a.mode === 'otp') {
-    return html + '<div class="setting-card"><h2>Verifikasi OTP</h2>' +
+    return html + collapseCardHtml('<h2>Verifikasi OTP</h2>',
       '<p class="small muted">Kode 6 digit dikirim ke <b>' + esc(a.email) + '</b>. Berlaku 10 menit — cek folder Spam jika tidak ada.</p>' +
       '<div class="field"><label>Kode OTP</label>' +
       '<input type="text" id="auth-otp" class="otp-input" placeholder="••••••" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>' +
       '<button class="btn block" id="verify-btn" onclick="doVerifyOtp()">Verifikasi &amp; dapatkan API key</button>' +
       '<p class="center" style="margin:12px 0 0"><button class="btn ghost small" id="resend-otp-btn" onclick="doResendOtp()">Kirim ulang OTP</button></p>' +
       '<p class="center small muted" style="margin:10px 0 0"><button class="link-btn" onclick="setAuthMode(\'register\')">Ganti email</button> • ' +
-      '<button class="link-btn" onclick="setAuthMode(\'login\')">Kembali ke Login</button></p></div>';
+      '<button class="link-btn" onclick="setAuthMode(\'login\')">Kembali ke Login</button></p>');
   }
   if (a.mode === 'forgot') {
     // v1.10: Lupa password — langkah 1 kirim OTP, langkah 2 OTP + password baru.
-    var h = html + '<div class="setting-card"><h2>Lupa Password</h2>' +
-      '<p class="small muted">Kode OTP dikirim ke email yang tertaut dengan akunmu, lalu atur password baru.</p>' +
+    var body = '<p class="small muted">Kode OTP dikirim ke email yang tertaut dengan akunmu, lalu atur password baru.</p>' +
       '<div class="field"><label>Email atau username</label>' +
       '<input type="text" id="auth-forgot-identifier" placeholder="Email atau username" value="' + esc(a.forgotIdentifier || '') + '" autocomplete="username"></div>' +
       '<button class="btn block" id="forgot-send-btn" onclick="doForgotPassword()">Kirim Kode OTP</button>';
     if (a.forgotStep === 2) {
-      h += '<div class="field" style="margin-top:14px"><label>Kode OTP (dari email)</label>' +
+      body += '<div class="field" style="margin-top:14px"><label>Kode OTP (dari email)</label>' +
         '<input type="text" id="auth-forgot-otp" class="otp-input" placeholder="••••••" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>' +
         '<div class="field"><label>Password baru</label>' +
         '<input type="password" id="auth-forgot-password" placeholder="Minimal 8 karakter" autocomplete="new-password"></div>' +
@@ -1803,20 +1827,20 @@ function authFormsHtml() {
         '<input type="password" id="auth-forgot-password2" placeholder="Ulangi password baru" autocomplete="new-password"></div>' +
         '<button class="btn block" id="forgot-reset-btn" onclick="doResetPassword()">Reset Password</button>';
     }
-    h += '<p class="center small muted" style="margin:10px 0 0"><button class="link-btn" onclick="setAuthMode(\'login\')">Kembali ke Login</button></p></div>';
-    return h;
+    body += '<p class="center small muted" style="margin:10px 0 0"><button class="link-btn" onclick="setAuthMode(\'login\')">Kembali ke Login</button></p>';
+    return html + collapseCardHtml('<h2>Lupa Password</h2>', body);
   }
   if (a.mode === 'manual') {
-    return html + '<div class="setting-card"><h2>Tempel API key manual</h2>' +
+    return html + collapseCardHtml('<h2>Tempel API key manual</h2>',
       '<p class="small muted">Untuk yang sudah punya API key dari api.vharasc.dev.</p>' +
       '<div class="field"><label>API key</label>' +
       '<input type="text" id="manual-key" placeholder="Tempel API key di sini" autocomplete="off"></div>' +
       '<button class="btn block" onclick="saveManualKey()">Simpan API key</button>' +
-      '<p class="center small muted" style="margin:10px 0 0"><button class="link-btn" onclick="setAuthMode(\'login\')">Kembali</button></p></div>';
+      '<p class="center small muted" style="margin:10px 0 0"><button class="link-btn" onclick="setAuthMode(\'login\')">Kembali</button></p>');
   }
   html += authTabsHtml();
   if (a.mode === 'register') {
-    html += '<div class="setting-card"><h2>Daftar akun baru</h2>' +
+    html += collapseCardHtml('<h2>Daftar akun baru</h2>',
       '<p class="small muted">1 akun = 1 API key gratis. Setelah daftar, kode OTP dikirim ke email-mu.</p>' +
       '<div class="field"><label>Email</label>' +
       '<input type="email" id="auth-email" placeholder="nama@email.com" value="' + esc(a.email) + '" autocomplete="email"></div>' +
@@ -1832,15 +1856,15 @@ function authFormsHtml() {
       // tetap dikirim (server yang menolak bila ENFORCE on).
       '<iframe id="turnstile-frame" src="https://api.vharasc.dev/auth/turnstile-widget" title="Verifikasi anti-bot" scrolling="no" frameborder="0"></iframe>' +
       '<p class="small muted center" id="turnstile-status" style="margin:6px 0 0">Memverifikasi anti-bot…</p>' +
-      '<button class="btn block" id="register-btn" onclick="doRegister()">Daftar &amp; kirim OTP</button></div>';
+      '<button class="btn block" id="register-btn" onclick="doRegister()">Daftar &amp; kirim OTP</button>');
   } else {
-    html += '<div class="setting-card"><h2>Login</h2>' +
+    html += collapseCardHtml('<h2>Login</h2>',
       '<div class="field"><label>Email atau username</label>' +
       '<input type="text" id="auth-identifier" placeholder="Email atau username" value="' + esc(a.email) + '" autocomplete="username"></div>' +
       '<div class="field"><label>Password</label>' +
       '<input type="password" id="auth-password" placeholder="Password" autocomplete="current-password"></div>' +
       '<button class="btn block" id="login-btn" onclick="doLogin()">Login</button>' +
-      '<p class="center small muted" style="margin:10px 0 0"><button class="link-btn" onclick="setAuthMode(\'forgot\')">Lupa password?</button></p></div>';
+      '<p class="center small muted" style="margin:10px 0 0"><button class="link-btn" onclick="setAuthMode(\'forgot\')">Lupa password?</button></p>');
   }
   html += '<p class="center small muted">Punya API key? <button class="link-btn" onclick="setAuthMode(\'manual\')">Tempel manual</button></p>';
   return html;
@@ -1885,22 +1909,21 @@ function keyInfoCardHtml(info) {
   var used = (typeof info.monthly_requests === 'number') ? info.monthly_requests : null;
   var limit = (typeof info.monthly_limit === 'number') ? info.monthly_limit : null;
   var pct = (used !== null && limit) ? Math.min(100, Math.round(used / limit * 100)) : 0;
-  var html = '<div class="setting-card"><h2>API key tersimpan</h2>' +
-    '<p class="kv" style="margin:0 0 8px"><span class="tier-badge">' + esc(tier) + '</span> ' +
+  var body = '<p class="kv" style="margin:0 0 8px"><span class="tier-badge">' + esc(tier) + '</span> ' +
     keyStatusBadgeHtml(keyStatus(null, info.is_active, used, limit, info.expires_at), false) + '</p>';
   if (used !== null && limit) {
-    html += '<p class="small" style="margin:0 0 4px">Pemakaian total: <b>' + used + ' / ' + limit + '</b></p>' +
+    body += '<p class="small" style="margin:0 0 4px">Pemakaian total: <b>' + used + ' / ' + limit + '</b></p>' +
       '<div class="progress"><i style="width:' + pct + '%"></i></div>';
   } else if (used !== null) {
-    html += '<p class="small" style="margin:0">Pemakaian total: <b>' + used + '</b> (tanpa batas)</p>';
+    body += '<p class="small" style="margin:0">Pemakaian total: <b>' + used + '</b> (tanpa batas)</p>';
   }
   // v1.9: baris total duplikat dihapus — angkanya selalu sama dengan
   // Pemakaian total (counter seumur hidup key), jadi menampilkannya
   // dua kali hanya membingungkan.
-  if (info.last_used) html += '<p class="kv" style="margin:2px 0 0">Terakhir dipakai: <b>' + esc(fmtDate(info.last_used)) + '</b></p>';
-  html += '<p style="margin:10px 0 0"><button class="btn ghost small" onclick="copyApiKey()">Salin key</button> ' +
-    '<button class="btn ghost small" onclick="refreshAccount()">Refresh info</button></p></div>';
-  return html;
+  if (info.last_used) body += '<p class="kv" style="margin:2px 0 0">Terakhir dipakai: <b>' + esc(fmtDate(info.last_used)) + '</b></p>';
+  body += '<p style="margin:10px 0 0"><button class="btn ghost small" onclick="copyApiKey()">Salin key</button> ' +
+    '<button class="btn ghost small" onclick="refreshAccount()">Refresh info</button></p>';
+  return collapseCardHtml('<h2>API key tersimpan</h2>', body);
 }
 function renderAccount(tok) {
   var view = document.getElementById('view');
@@ -1916,6 +1939,18 @@ function renderAccount(tok) {
   }
   html += authFormsHtml();
   view.innerHTML = html;
+  // 1.24-dev: kartu form auth yang sesuai mode langsung dibuka — pengguna
+  // baru saja memilih mode itu (mis. tap "Lupa password?"), jadi kalau
+  // tertutup lagi ia tidak melihat formnya. Kartu lain tetap tertutup.
+  // querySelector diguard: stub headless tidak menyediakannya.
+  if (view.querySelector) {
+    var firstCard = view.querySelector('.setting-card');
+    if (firstCard) {
+      firstCard.classList.remove('collapsed');
+      var cardHead = firstCard.querySelector('.set-head');
+      if (cardHead) cardHead.setAttribute('aria-expanded', 'true');
+    }
+  }
   if (state.auth.mode === 'otp') startOtpCooldown();
   // v1.23-dev: renderAccount menulis ulang innerHTML — iframe widget
   // ikut hancur dan dimuat ulang, jadi token lama (sekali pakai) dibuang
@@ -1973,49 +2008,49 @@ function renderAccountLoggedIn(tok) {
     var pct = (used !== null && limit && limit > 0) ? Math.min(100, Math.round(used / limit * 100)) : 0;
     var initial = ((p.username || p.email || '?').charAt(0) || '?').toUpperCase();
     var tier = ((k.tier || (keyInfo && keyInfo.tier) || 'free') + '').toUpperCase();
-    var html = '<h1>Akun</h1>' +
-      '<div class="setting-card profile-card"><div class="profile-head">' +
+    var html = '<h1>Akun</h1>' + collapseCardHtml(
+      '<div class="profile-head">' +
       '<div class="avatar-circle">' + esc(initial) + '</div>' +
       '<div><div class="profile-name">' + esc(p.username || '—') + '</div>' +
-      '<div class="profile-email">' + esc(p.email || '') + '</div></div></div>' +
+      '<div class="profile-email">' + esc(p.email || '') + '</div></div></div>',
       '<p style="margin:12px 0 0"><span class="tier-badge">' + esc(tier) + '</span> ' +
-      keyStatusBadgeHtml(keyStatus(k.status, k.is_active, used, limit, k.expires_at), true) + '</p></div>';
+      keyStatusBadgeHtml(keyStatus(k.status, k.is_active, used, limit, k.expires_at), true) + '</p>', 'profile-card');
     if (getApiKey()) {
-      html += '<div class="setting-card"><h2>API key</h2>' +
+      html += collapseCardHtml('<h2>API key</h2>',
         '<p class="kv" style="margin:0 0 8px"><span id="account-key-text">' + esc(maskKey(getApiKey())) + '</span></p>' +
         '<p style="margin:0"><button class="btn ghost small" onclick="toggleAccountKey()">Tampilkan/sembunyikan</button> ' +
-        '<button class="btn ghost small" onclick="copyApiKey()">Salin key</button></p></div>';
+        '<button class="btn ghost small" onclick="copyApiKey()">Salin key</button></p>');
     } else if (k.api_key) {
-      html += '<div class="setting-card"><h2>API key</h2>' +
+      html += collapseCardHtml('<h2>API key</h2>',
         '<p class="small muted">Akunmu punya API key, tapi belum tersimpan di HP ini.</p>' +
-        '<button class="btn small" onclick="saveKeyFromProfile()">Simpan key dari akun</button></div>';
+        '<button class="btn small" onclick="saveKeyFromProfile()">Simpan key dari akun</button>');
     }
-    html += '<div class="setting-card"><h2>Pemakaian</h2>';
+    var usageBody = '';
     if (used !== null && limit && limit > 0) {
-      html += '<p class="small" style="margin:0 0 4px">Pemakaian total: <b>' + used + ' / ' + limit + '</b> request</p>' +
+      usageBody += '<p class="small" style="margin:0 0 4px">Pemakaian total: <b>' + used + ' / ' + limit + '</b> request</p>' +
         '<div class="progress"><i style="width:' + pct + '%"></i></div>';
     } else if (used !== null) {
-      html += '<p class="small" style="margin:0">Pemakaian total: <b>' + used + '</b> request (tanpa batas)</p>';
+      usageBody += '<p class="small" style="margin:0">Pemakaian total: <b>' + used + '</b> request (tanpa batas)</p>';
     } else {
-      html += '<p class="small muted" style="margin:0">Info pemakaian tidak tersedia.</p>';
+      usageBody += '<p class="small muted" style="margin:0">Info pemakaian tidak tersedia.</p>';
     }
     // v1.9: baris total duplikat dihapus — sama dengan Pemakaian total
     // (counter seumur hidup key); "Batas" per menit tetap ditampilkan.
     if (k.limits && typeof k.limits.requests_per_minute === 'number') {
-      html += '<p class="kv" style="margin:2px 0 0">Batas: <b>' + k.limits.requests_per_minute + '</b> request/menit</p>';
+      usageBody += '<p class="kv" style="margin:2px 0 0">Batas: <b>' + k.limits.requests_per_minute + '</b> request/menit</p>';
     }
-    html += '</div>';
-    html += '<div class="setting-card"><h2>Detail key</h2>' +
+    html += collapseCardHtml('<h2>Pemakaian</h2>', usageBody);
+    html += collapseCardHtml('<h2>Detail key</h2>',
       '<p class="kv" style="margin:0">Dibuat: <b>' + esc(fmtDate(k.created_at || (keyInfo && keyInfo.created_at)) || '—') + '</b></p>' +
       '<p class="kv" style="margin:2px 0 0">Kedaluwarsa: <b>' + esc(fmtDate(k.expires_at) || '—') + '</b></p>' +
       ((keyInfo && keyInfo.last_used) ? '<p class="kv" style="margin:2px 0 0">Terakhir dipakai: <b>' + esc(fmtDate(keyInfo.last_used)) + '</b></p>' : '') +
       ((keyInfo && keyInfo.user) ? '<p class="kv" style="margin:2px 0 0">Pemilik: <b>' + esc(keyInfo.user) + '</b></p>' : '') +
-      '<p style="margin:10px 0 0"><button class="btn ghost small" onclick="refreshAccount()">Refresh info</button></p></div>';
-    html += '<div class="setting-card"><h2>Logout</h2>' +
+      '<p style="margin:10px 0 0"><button class="btn ghost small" onclick="refreshAccount()">Refresh info</button></p>');
+    html += collapseCardHtml('<h2>Logout</h2>',
       '<p class="small muted">Logout hanya menghapus sesi login di HP ini — server tidak punya endpoint logout. ' +
       'Pilih apakah API key ikut dihapus atau tetap tersimpan.</p>' +
       '<button class="btn ghost" onclick="doLogout(true)">Logout (key tetap tersimpan)</button> ' +
-      '<button class="btn ghost" onclick="doLogout(false)">Logout + hapus key</button></div>';
+      '<button class="btn ghost" onclick="doLogout(false)">Logout + hapus key</button>');
     view.innerHTML = html;
   });
 }
@@ -2254,23 +2289,46 @@ function doLogout(keepKey) {
 /* ------------------------------------------------------------------ */
 /* Pengaturan                                                          */
 /* ------------------------------------------------------------------ */
+/** Kartu collapsible (1.24-dev, port dari VharComic 0.5-dev): isi kartu
+ *  Pengaturan/Akun dibungkus .set-body; header (judul + chevron)
+ *  menutup/membuka kartu hanya dengan toggle class — innerHTML kartu
+ *  TIDAK ditulis ulang, jadi isi form (OTP/login/daftar/tempel key)
+ *  tidak hilang saat kartu ditutup lalu dibuka. Default: SEMUA kartu
+ *  tertutup. headInner biasanya '<h2>Judul</h2>'.
+ *  toggleSettingCard menelusuri parentNode (bukan closest) supaya gampang
+ *  dites headless. */
+function collapseCardHtml(headInner, body, extraClass) {
+  return '<div class="setting-card collapsed' + (extraClass ? ' ' + extraClass : '') + '">' +
+    '<div class="set-head" onclick="toggleSettingCard(this)" role="button" tabindex="0" aria-expanded="false">' +
+    headInner + '<span class="set-chev">▾</span></div>' +
+    '<div class="set-body">' + body + '</div></div>';
+}
+function toggleSettingCard(head) {
+  var card = head;
+  while (card && (!card.classList || !card.classList.contains('setting-card'))) card = card.parentNode;
+  if (!card) return;
+  var closed = card.classList.contains('collapsed');
+  if (closed) card.classList.remove('collapsed');
+  else card.classList.add('collapsed');
+  if (head.setAttribute) head.setAttribute('aria-expanded', closed ? 'true' : 'false');
+}
 /** Ringkasan akun di atas Pengaturan (v1.2) — detail lengkap di #/account. */
 function accountSummaryHtml() {
   var token = getAuthToken();
   var acc = getAccount();
   var key = getApiKey();
   if (token && acc) {
-    return '<div class="setting-card"><h2>Akun</h2>' +
+    return collapseCardHtml('<h2>Akun</h2>',
       '<p class="kv" style="margin:0 0 8px">Login sebagai <b>' + esc(acc.username || acc.email || '—') + '</b><br>' +
       esc(acc.email || '') + '</p>' +
-      '<a class="btn ghost small" href="#/account">Lihat info akun &amp; key</a></div>';
+      '<a class="btn ghost small" href="#/account">Lihat info akun &amp; key</a>');
   }
-  return '<div class="setting-card"><h2>Akun</h2>' +
+  return collapseCardHtml('<h2>Akun</h2>',
     '<p class="small muted" style="margin:0 0 10px">' +
     (key
       ? 'API key tersimpan, tapi belum login. Login untuk melihat info akun, tier, dan pemakaian key.'
       : 'Belum login. Daftar akun untuk mendapatkan API key gratis otomatis setelah verifikasi email.') +
-    '</p><a class="btn small" href="#/account">Login / Daftar</a></div>';
+    '</p><a class="btn small" href="#/account">Login / Daftar</a>');
 }
 function renderSettings(tok) {
   var view = document.getElementById('view');
@@ -2284,7 +2342,7 @@ function renderSettings(tok) {
       ' onchange="toggleSource(this)"><span class="slider"></span></label></div>';
   }).join('');
   view.innerHTML = '<h1>Pengaturan</h1>' + accountSummaryHtml() +
-    '<div class="setting-card"><h2>API key</h2>' +
+    collapseCardHtml('<h2>API key</h2>',
     '<p class="small muted">Key gratis dari api.vharasc.dev — bisa daftar dan verifikasi langsung di ' +
     '<a href="#/account" style="color:var(--accent2);font-weight:600">layar Akun</a>. ' +
     'Key tersimpan hanya di HP ini dan berlaku 7 hari.</p>' +
@@ -2292,25 +2350,25 @@ function renderSettings(tok) {
     '<p style="margin:6px 0 0"><button class="link-btn" onclick="toggleKeyVisibility()">Tampilkan/sembunyikan key</button></p></div>' +
     '<button class="btn" onclick="saveKeyFromSettings()">Simpan key</button> ' +
     '<button class="btn ghost" onclick="testKey()">Tes key</button>' +
-    '<p class="small" id="key-test-result" style="margin:10px 0 0"></p></div>' +
-    '<div class="setting-card"><h2>Sumber aktif</h2><p class="small muted">Sumber yang nonaktif tidak muncul di Beranda, Cari, dan Jelajah.</p>' +
-    toggles + '</div>' +
-    '<div class="setting-card"><h2>Data lokal</h2>' +
+    '<p class="small" id="key-test-result" style="margin:10px 0 0"></p>') +
+    collapseCardHtml('<h2>Sumber aktif</h2>', '<p class="small muted">Sumber yang nonaktif tidak muncul di Beranda, Cari, dan Jelajah.</p>' +
+    toggles) +
+    collapseCardHtml('<h2>Data lokal</h2>',
     '<button class="btn ghost small" onclick="clearHistory(this)">Hapus riwayat tontonan</button> ' +
-    '<button class="btn ghost small" onclick="clearFavs(this)">Hapus favorit</button></div>' +
-    '<div class="setting-card"><h2>Log Error</h2>' +
+    '<button class="btn ghost small" onclick="clearFavs(this)">Hapus favorit</button>') +
+    collapseCardHtml('<h2>Log Error</h2>',
     '<p class="small muted">Catatan error aplikasi di HP ini — untuk debugging. ' +
     'Log tidak dikirim ke mana pun; salin sendiri lalu kirim saat melaporkan bug.</p>' +
     '<p class="small" id="error-log-count"></p>' +
     '<div class="log-list" id="error-log-list"></div>' +
     '<p style="margin:10px 0 0"><button class="btn ghost small" onclick="copyErrorLog()">Salin log</button> ' +
     '<button class="btn ghost small" onclick="clearErrorLogUI()">Hapus log</button> ' +
-    '<button class="btn ghost small" onclick="openExternal(TELEGRAM_URL)">Laporkan Bug</button></p></div>' +
-    '<div class="setting-card"><h2>Tentang</h2>' +
+    '<button class="btn ghost small" onclick="openExternal(TELEGRAM_URL)">Laporkan Bug</button></p>') +
+    collapseCardHtml('<h2>Tentang</h2>',
     '<p class="kv"><b>VharAnime</b> versi ' + APP_VERSION + ' (prototipe)<br>' +
     'Kode versi: ' + APP_VERSION_CODE + ' · Android 5.0+ (armeabi-v7a)</p>' +
     '<p><button class="btn small" onclick="checkForUpdate(true)">Cek Pembaruan</button> ' +
-    '<button class="btn ghost small" onclick="openExternal(\'' + SITE_URL + '/app' + '\')">Buka halaman aplikasi</button></p></div>';
+    '<button class="btn ghost small" onclick="openExternal(\'' + SITE_URL + '/app' + '\')">Buka halaman aplikasi</button></p>');
   renderErrorLogList();
 }
 /** Isi kartu Log Error di Pengaturan: 10 entri terbaru. */

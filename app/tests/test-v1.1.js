@@ -154,10 +154,10 @@ function viewHtml() { return elements.view ? elements.view.innerHTML : ''; }
     viewHtml().indexOf('Movie Anoboy A') >= 0 && viewHtml().indexOf('Movie Samehadaku B') < 0);
   check('default: link "Lihat semua" ke #/list/anoboy/movie',
     viewHtml().indexOf('#/list/anoboy/movie') >= 0);
-  check('seksi Movie punya dropdown platform (anoboy + samehadaku)',
-    viewHtml().indexOf('onchange="setHomeMovieFilter(this.value)"') >= 0 &&
-    viewHtml().indexOf('value="anoboy"') >= 0 &&
-    viewHtml().indexOf('value="samehadaku"') >= 0);
+  check('seksi Movie punya accordion platform (anoboy + samehadaku)',
+    viewHtml().indexOf('id="dev-acc-movie"') >= 0 &&
+    viewHtml().indexOf('setHomeMovieFilter(\'anoboy\')') >= 0 &&
+    viewHtml().indexOf('setHomeMovieFilter(\'samehadaku\')') >= 0);
 
   sandbox.setHomeMovieFilter('samehadaku');
   check('pilih Samehadaku: hanya movie Samehadaku yang tampil',
@@ -194,9 +194,9 @@ function viewHtml() { return elements.view ? elements.view.innerHTML : ''; }
   };
   sandbox.state.homeMovieFilter = 'anoboy';
   sandbox.renderHomeBody(1);
-  check('platform movie terpilih kosong: tampil catatan + dropdown (bukan empty box)',
+  check('platform movie terpilih kosong: tampil catatan + accordion (bukan empty box)',
     viewHtml().indexOf('Tidak ada movie dari Anoboy') >= 0 &&
-    viewHtml().indexOf('value="samehadaku"') >= 0);
+    viewHtml().indexOf('setHomeMovieFilter(\'samehadaku\')') >= 0);
 
   console.log('\n' + passed + ' lolos, ' + failed + ' gagal');
   process.exit(failed ? 1 : 0);

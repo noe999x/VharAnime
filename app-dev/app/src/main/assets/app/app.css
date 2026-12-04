@@ -329,6 +329,16 @@ p.muted, .muted { color: var(--muted); }
 /* Pengaturan + kartu */
 .setting-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow-card); }
 .setting-card h2 { margin: 0 0 10px; font-size: 16px; }
+/* Kartu collapsible (1.24-dev, port dari VharComic 0.5-dev): header judul +
+   chevron menutup/membuka kartu; isi (.set-body) disembunyikan pakai
+   display, innerHTML kartu tidak ditulis ulang. */
+.set-head { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.set-head h2 { margin: 0; flex: 1; font-size: 16px; }
+.set-head .profile-head { flex: 1; }
+.set-chev { flex: none; color: var(--muted); font-size: 14px; transition: transform .2s; }
+.setting-card:not(.collapsed) .set-chev { transform: rotate(180deg); }
+.setting-card.collapsed .set-body { display: none; }
+.set-body { margin-top: 10px; }
 .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
 .toggle-row:last-child { border-bottom: none; }
 .toggle-row .t-name { font-weight: 700; font-size: 14px; }
@@ -532,18 +542,38 @@ body { padding-bottom: 104px; }
 /* Kepala seksi Beranda (judul kiri, dropdown platform kanan). */
 .dev-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 22px 0 12px; }
 .dev-sec-head h2 { font-size: 20px; font-weight: 800; margin: 0; }
-/* Dropdown pemilih platform: ikon hamburger + <select> native. */
-.dev-plat-select {
+/* Accordion pemilih Beranda (1.24-dev, port dari VharComic 0.5-dev):
+   ganti <select> native. Daftar pilihan melayang di bawah tombol
+   (position absolute) supaya tidak menggeser baris di bawahnya; chevron
+   berputar saat terbuka. */
+.dev-acc { position: relative; }
+.dev-acc-head {
   display: inline-flex; align-items: center; gap: 6px;
   background: var(--surface2); border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill); padding: 6px 10px; color: var(--text);
+  font-weight: 700; font-size: 13px; cursor: pointer;
 }
-.dev-plat-select svg { width: 18px; height: 18px; flex: none; }
-.dev-plat-select select {
-  background: transparent; border: 0; outline: 0; color: var(--text);
-  font-weight: 700; font-size: 13px; max-width: 150px;
+.dev-acc-head .plat-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.dev-acc-label { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dev-acc-chev { color: var(--muted); font-size: 12px; transition: transform .2s; }
+.dev-acc.open .dev-acc-chev { transform: rotate(180deg); }
+.dev-acc-list {
+  display: none; position: absolute; right: 0; top: calc(100% + 6px);
+  min-width: 180px; background: var(--surface2);
+  border: 1px solid var(--border-strong); border-radius: 12px;
+  box-shadow: var(--shadow-card); z-index: 30; padding: 4px;
 }
-.dev-plat-select select option { background: var(--surface2); color: var(--text); }
+.dev-acc.open .dev-acc-list { display: block; }
+.dev-acc-item {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  background: transparent; border: 0; color: var(--text);
+  font-weight: 600; font-size: 13px; padding: 9px 10px;
+  border-radius: 8px; cursor: pointer; text-align: left;
+}
+.dev-acc-item .plat-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.dev-acc-item-label { flex: 1; }
+.dev-acc-item.active { background: var(--surface); }
+.dev-acc-check { color: var(--accent2); font-weight: 800; }
 
 /* Hero Terakhir Ditonton. */
 .dev-hero {

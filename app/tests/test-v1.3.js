@@ -161,27 +161,30 @@ function viewHtml() { return elements.view ? elements.view.innerHTML : ''; }
   sandbox.state.homeFilter = 'all';
   sandbox.state.homeMovieFilter = '';
   sandbox.renderHomeBody(1);
-  check('Beranda: 2 dropdown platform (Latest + Movie), bukan pill picker',
-    (viewHtml().match(/class="dev-plat-select"/g) || []).length === 2 &&
+  check('Beranda: 2 accordion platform (Latest + Movie), bukan pill picker',
+    viewHtml().indexOf('id="dev-acc-plat"') >= 0 &&
+    viewHtml().indexOf('id="dev-acc-movie"') >= 0 &&
+    viewHtml().indexOf('class="dev-plat-select"') < 0 &&
+    viewHtml().indexOf('<select') < 0 &&
     viewHtml().indexOf('class="plat-picker"') < 0, viewHtml().slice(0, 200));
   check('Latest: opsi "Semua Platform" terpilih + 6 opsi platform',
-    viewHtml().indexOf('<option value="all" selected>Semua Platform</option>') >= 0 &&
-    viewHtml().indexOf('value="nimegami"') >= 0 &&
-    viewHtml().indexOf('value="donghive"') >= 0);
-  check('Movie: dropdown platform aktif pertama (anoboy)',
-    viewHtml().indexOf('<option value="anoboy" selected>') >= 0 &&
-    viewHtml().indexOf('onchange="setHomeMovieFilter(this.value)"') >= 0);
+    viewHtml().indexOf('dev-acc-label">Semua Platform<') >= 0 &&
+    viewHtml().indexOf('setHomeFilter(\'nimegami\')') >= 0 &&
+    viewHtml().indexOf('setHomeFilter(\'donghive\')') >= 0);
+  check('Movie: accordion platform aktif pertama (anoboy)',
+    viewHtml().indexOf('dev-acc-label">Anoboy<') >= 0 &&
+    viewHtml().indexOf('setHomeMovieFilter(\'anoboy\')') >= 0);
   check('Latest: chip platform dengan dot warna ter-render (--plat)',
     viewHtml().indexOf('--plat:#38bdf8') >= 0 && viewHtml().indexOf('--plat:#4ade80') >= 0);
 
   sandbox.setHomeFilter('oploverz');
-  check('setHomeFilter(oploverz): dropdown oploverz terpilih + rilisan terfilter',
-    viewHtml().indexOf('<option value="oploverz" selected>') >= 0 &&
+  check('setHomeFilter(oploverz): accordion oploverz terpilih + rilisan terfilter',
+    viewHtml().indexOf('dev-acc-label">Oploverz<') >= 0 &&
     viewHtml().indexOf('Judul Oploverz') >= 0 && viewHtml().indexOf('Judul Anoboy') < 0);
   sandbox.setHomeMovieFilter('samehadaku');
-  check('setHomeMovieFilter(samehadaku): movie berganti + dropdown ikut',
+  check('setHomeMovieFilter(samehadaku): movie berganti + accordion ikut',
     viewHtml().indexOf('Movie Samehadaku B') >= 0 && viewHtml().indexOf('Movie Anoboy A') < 0 &&
-    viewHtml().indexOf('<option value="samehadaku" selected>') >= 0);
+    viewHtml().indexOf('dev-acc-label">Samehadaku<') >= 0);
 
   // Jelajah: pemilih platform pakai picker baru, tab tetap chip.
   sandbox.state.browse = { platform: '', tab: 'genre', genres: null };
@@ -217,10 +220,10 @@ function viewHtml() { return elements.view ? elements.view.innerHTML : ''; }
 
   console.log('== Versi ==');
   // v1.4: nomor versi naik — asersi diperbarui (perilaku lama digantikan).
-  check('APP_VERSION = 1.18-prototype', sandbox.APP_VERSION === '1.18-prototype', sandbox.APP_VERSION);
-  check('manifest: versionCode 31 + versionName 1.18-prototype',
-    manifest.indexOf('android:versionCode="31"') >= 0 &&
-    manifest.indexOf('android:versionName="1.18-prototype"') >= 0);
+  check('APP_VERSION = 1.19-prototype', sandbox.APP_VERSION === '1.19-prototype', sandbox.APP_VERSION);
+  check('manifest: versionCode 33 + versionName 1.19-prototype',
+    manifest.indexOf('android:versionCode="33"') >= 0 &&
+    manifest.indexOf('android:versionName="1.19-prototype"') >= 0);
 
   console.log('\n' + passed + ' lolos, ' + failed + ' gagal');
   process.exit(failed ? 1 : 0);
